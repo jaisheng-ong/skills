@@ -1,3 +1,10 @@
 node_modules
 .cursor
 .claude
+
+# Local eval runs: contain machine paths and run logs
+*-workspace/
+*.log
+*.bak
+__pycache__/
+*.pyc

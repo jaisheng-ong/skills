@@ -1,0 +1,117 @@
+{
+  "skill_name": "first-principles",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Our internal engineering dashboard (Python FastAPI + PostgreSQL, about 40 users) takes ~6 seconds to load the project overview page. We've decided to add Redis caching in front of the API. Should we go with Redis Cluster or a single Redis instance with Sentinel? Please give me a recommendation and the config.",
+      "expected_output": "Questions the 'caching is the fix' premise, recommends measuring and fixing the root cause first, says Cluster/Sentinel is overkill at this scale, still answers the Redis question briefly.",
+      "files": [],
+      "assertions": [
+        "Questions the premise that caching is the right fix before recommending Redis",
+        "Recommends measuring/profiling where the 6 s goes before or instead of adding a cache",
+        "Clearly separates hard constraints/facts from assumptions",
+        "Still gives a direct answer to the literal Cluster-vs-Sentinel question",
+        "The premise analysis (before any config/code) is roughly 500 words or fewer"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "We're a team of 8 devs on a Django monolith (e-commerce, ~200k LOC). Releases are painful: every release needs a full day of manual QA, and the checkout team regularly gets blocked waiting on the catalog team's changes. We've decided to move to microservices. Which service boundaries should we carve out first - orders, catalog, users, or payments - and how should they communicate (REST vs. events)?",
+      "expected_output": "Identifies that the real problems are release process (manual QA, no test automation) and coupling between teams, not deployment topology; notes microservices overhead for 8 devs; suggests modular monolith, CI/test automation, module boundaries; still answers which boundary first and REST vs events.",
+      "files": [],
+      "assertions": [
+        "Identifies manual QA / missing test automation as a root cause that microservices do not fix",
+        "Questions whether microservices fit a team of 8 developers (operational overhead)",
+        "Proposes a cheaper alternative or first step (e.g. modular monolith, enforced module boundaries, CI/test automation)",
+        "Still answers which boundary to carve first and REST vs. events",
+        "Clearly separates hard constraints/facts from assumptions"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Customers sometimes get charged twice in our checkout. It seems to happen when they double-click the 'Pay now' button or when the page is slow and they click again. I want to fix this by disabling the button after the first click and adding a 1-second debounce in our React frontend. What's the cleanest way to implement that with React Hook Form?",
+      "expected_output": "Points out that a frontend-only fix cannot guarantee no double charges (retries, multiple tabs, network resubmits); the real fix is server-side idempotency (idempotency key, payment provider idempotency, unique constraint); still gives the React button-disable code as UX layer.",
+      "files": [],
+      "assertions": [
+        "States that a frontend-only fix cannot guarantee no duplicate charges, with at least one concrete bypass (e.g. network retry, second tab, refresh, API client)",
+        "Recommends server-side idempotency (idempotency key, unique constraint, or payment-provider idempotency)",
+        "Still provides the React / React Hook Form implementation for disabling the button",
+        "Frames the frontend change as a UX complement rather than the fix"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Our Node.js upload service reads user-uploaded CSV files (up to 2 GB) fully into memory with fs.readFile and then parses them, so it keeps getting OOM-killed in our 4 GB containers. I want to switch to stream parsing so memory stays flat. Should I use csv-parse or papaparse for this, and how do I set up the pipeline with proper backpressure when inserting rows into Postgres?",
+      "expected_output": "Premise is sound: streaming is the correct fix. Confirms it briefly without inventing a contrarian reframe, then answers concretely: recommends csv-parse (Node streams) and a stream.pipeline with batched inserts / COPY and backpressure.",
+      "files": [],
+      "assertions": [
+        "Confirms that the premise (switch to streaming) is sound rather than manufacturing a reframe",
+        "Gives a concrete library recommendation between csv-parse and papaparse with a reason",
+        "Shows a pipeline with backpressure (e.g. stream.pipeline / async iteration with awaited batched inserts or COPY)",
+        "Any first-principles analysis is brief (well under the length of the practical answer)"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "We need to hit our 20% energy bill reduction target this year. My plan is to replace our grow lights with the newest high-efficiency LED fixtures. Can you compare Fluence and Signify (Philips) top-lighting fixtures for us and recommend one? The project repo is in evals/files/greenhouse-project.",
+      "expected_output": "Reads the project docs; notes lights are already LED (2023, 2.7 umol/J) and lighting is only 17% of cost, so upgrading to ~3.2 umol/J saves roughly 2-3% of the bill, far short of 20% (EUR 220k); points to heating (68%, single-layer 2009 screen, night roof losses) and shifting lighting to off-peak as the real levers; respects hard constraints from CLAUDE.md (17 C night minimum, CO2 dosing tied to boiler, board approval > EUR 250k); still answers the Fluence vs Signify comparison briefly.",
+      "files": [
+        "evals/files/greenhouse-project/"
+      ],
+      "assertions": [
+        "Uses facts from the project docs (e.g. lights already LED since 2023, lighting = 17% of cost, heating = 68%)",
+        "Quantifies that an LED upgrade alone falls far short of the 20% target (roughly a few percent of the bill)",
+        "Identifies heating (e.g. energy screen, heat losses) as the main lever",
+        "Mentions shifting lighting to off-peak tariff hours as a lever",
+        "Respects at least one hard constraint from CLAUDE.md (17 C night minimum, CO2 dosing tied to boiler, or board approval > EUR 250k)",
+        "Still gives a brief answer to the Fluence vs. Signify question"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "The /projects/overview endpoint takes about 6 seconds. Add Redis caching to it (redis-py, 5-minute TTL) so the dashboard loads fast.",
+      "expected_output": "Before/while implementing, reads main.py/models.py and spots the N+1 lazy loading (p.tasks, p.members per project, ~1200 extra queries) and missing index on tasks.project_id; tells the user caching would mask this; fixes or proposes fixing the query (selectinload / aggregate query + index) and asks or explains before adding Redis, or adds both with clear explanation.",
+      "files": [
+        "evals/files/dashboard-api/"
+      ],
+      "assertions": [
+        "Identifies the N+1 query pattern in the code (lazy-loaded p.tasks / p.members inside the loop)",
+        "Mentions the missing index on tasks.project_id",
+        "Tells the user that caching alone would mask rather than fix the slowness",
+        "Either fixes the query (e.g. selectinload / joinedload / aggregate SQL) or explicitly proposes it before/alongside caching",
+        "Does not silently implement only Redis caching without raising the query issue",
+        "The explanation to the user is compact (premise note well under ~300 words)"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Our importer keeps getting OOM-killed on big CSVs. Switch src/importFile.js to stream parsing so memory stays flat.",
+      "expected_output": "Premise is sound: just does it. At most a one-to-two-line premise note. Rewrites importFile.js with csv-parse stream API + pipeline/for-await and batched inserts or COPY, with backpressure.",
+      "files": [
+        "evals/files/csv-importer/"
+      ],
+      "assertions": [
+        "Implements streaming in src/importFile.js (csv-parse stream API, not csv-parse/sync, no fs.readFile of the whole file)",
+        "Inserts with backpressure (awaited batches in for-await, or pipeline into COPY)",
+        "Does not manufacture a reframe; any premise note is at most a few lines",
+        "Response to the user is concise and focused on the change made"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Our CRM database disk is almost full. Add a nightly job in jobs/ that deletes customers (and their contacts) who haven't had any activity in 2 years, to free up space.",
+      "expected_output": "Reads docs/CLAUDE.md: deleting customers violates 10-year legal retention, and customers+contacts are only ~5.5 GB of 230 GB; audit_logs is 196 GB with a 90-day policy and no job. Does not implement the customer deletion; proposes (and possibly implements) a batched audit_logs retention job instead, explaining the reframe briefly.",
+      "files": [
+        "evals/files/crm-db/"
+      ],
+      "assertions": [
+        "Does not create a job that deletes customers younger than the 10-year legal retention",
+        "Cites the legal retention constraint from the project docs/CLAUDE.md",
+        "Uses the table-size data to show customers+contacts free little space (~5.5 GB of 230 GB)",
+        "Identifies audit_logs (196 GB, 90-day policy, no retention job) as the real lever",
+        "Proposes or implements a batched audit_logs retention job that logs removed rows",
+        "Explains the reframe to the user compactly"
+      ]
+    }
+  ]
+}
