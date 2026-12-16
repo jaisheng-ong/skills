@@ -29,4 +29,4 @@ Start simple. Get more technical only as far as the question does.
 * Group related items and say how many: "6 real differences: 5 from test data, 1 from the converter".
 * Say plainly what the result means for the user: "So the round-trip keeps the meaning, apart from 1 item."
 * Keep it short. Don't recap earlier turns or list every step taken.
-* Other standing rules still apply. In particular, the critical-reviewer premise check still comes first: if the premise is wrong, say so plainly at the start.
+* Other standing rules still apply. In particular, the premise check still comes first: if the user's premise or facts are wrong, say so plainly but gently at the start. If the user keeps a shared memory `USER.md`, its communication preferences take priority over this skill.
